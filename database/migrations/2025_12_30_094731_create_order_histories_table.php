@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('order_histories', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('action'); // created, updated, status_changed, cancelled, etc.
+            $table->string('field_changed')->nullable(); // status, payment_status, etc.
+            $table->text('old_value')->nullable();
+            $table->text('new_value')->nullable();
+            $table->string('user_role')->nullable(); // admin, user, system
+            $table->string('ip_address')->nullable();
+            $table->text('description')->nullable(); // Human-readable description
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('order_histories');
+    }
+};
