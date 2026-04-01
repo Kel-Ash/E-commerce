@@ -33,13 +33,13 @@
                         <a class="nav-link" href="#">Categories</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Deals</a>
+                        <a class="nav-link" href="{{ route('deals') }}">Deals</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">About</a>
+                        <a class="nav-link" href="{{ route('about') }}">About</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Contact</a>
+                        <a class="nav-link" href="{{ route('contact') }}">Contact</a>
                     </li>
                 </ul>
                 
@@ -346,10 +346,10 @@
                 <div class="col-md-3 mb-4">
                     <h5>Quick Links</h5>
                     <ul class="list-unstyled">
-                        <li class="mb-2"><a href="#">About Us</a></li>
-                        <li class="mb-2"><a href="#">Contact Us</a></li>
-                        <li class="mb-2"><a href="#">Privacy Policy</a></li>
-                        <li class="mb-2"><a href="#">Terms & Conditions</a></li>
+                        <li class="mb-2"><a href="{{ route('about') }}">About Us</a></li>
+                        <li class="mb-2"><a href="{{ route('contact') }}">Contact Us</a></li>
+                        <li class="mb-2"><a href="{{ route('privacy') }}">Privacy Policy</a></li>
+                        <li class="mb-2"><a href="{{ route('terms') }}">Terms & Conditions</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3 mb-4">
@@ -364,13 +364,14 @@
                 <div class="col-md-3 mb-4">
                     <h5>Newsletter</h5>
                     <p class="text-muted small">Subscribe to get special offers and updates.</p>
-                    <form>
-                        <div class="input-group">
-                            <input type="email" class="form-control" placeholder="Your email">
-                            <button class="btn btn-warning text-white" type="submit">
+                    <form id="newsletterForm">
+                        <div class="input-group mb-2">
+                            <input type="email" id="newsletterEmail" class="form-control" placeholder="Your email" required>
+                            <button class="btn btn-warning text-white" type="submit" id="subscribeBtn">
                                 <i class="bi bi-send"></i>
                             </button>
                         </div>
+                        <div id="newsletterMessage" class="small mt-2"></div>
                     </form>
                 </div>
             </div>
@@ -508,6 +509,72 @@
                 });
             });
         });
+
+        // Newsletter Subscription
+        const newsletterForm = document.getElementById('newsletterForm');
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const emailInput = document.getElementById('newsletterEmail');
+                const submitBtn = document.getElementById('subscribeBtn');
+                const messageDiv = document.getElementById('newsletterMessage');
+                const email = emailInput.value.trim();
+                
+                // Disable button and show loading
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+                messageDiv.innerHTML = '';
+                
+                // Send AJAX request
+                fetch('{{ route('newsletter.subscribe') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ email: email })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Success message
+                        messageDiv.innerHTML = '<div class="alert alert-success alert-dismissible fade show py-2 px-3" role="alert">' +
+                            '<i class="bi bi-check-circle-fill"></i> ' + data.message +
+                            '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" style="padding: 0.5rem;"></button>' +
+                            '</div>';
+                        emailInput.value = '';
+                        
+                        // Auto-hide after 5 seconds
+                        setTimeout(() => {
+                            const alert = messageDiv.querySelector('.alert');
+                            if (alert) {
+                                alert.classList.remove('show');
+                                setTimeout(() => messageDiv.innerHTML = '', 150);
+                            }
+                        }, 5000);
+                    } else {
+                        // Error message
+                        messageDiv.innerHTML = '<div class="alert alert-warning alert-dismissible fade show py-2 px-3" role="alert">' +
+                            '<i class="bi bi-exclamation-triangle-fill"></i> ' + data.message +
+                            '<button type="button" class="btn-close" data-bs-dismiss="alert" style="padding: 0.5rem;"></button>' +
+                            '</div>';
+                    }
+                })
+                .catch(error => {
+                    // Network error
+                    messageDiv.innerHTML = '<div class="alert alert-danger alert-dismissible fade show py-2 px-3" role="alert">' +
+                        '<i class="bi bi-x-circle-fill"></i> Something went wrong. Please try again.' +
+                        '<button type="button" class="btn-close" data-bs-dismiss="alert" style="padding: 0.5rem;"></button>' +
+                        '</div>';
+                })
+                .finally(() => {
+                    // Reset button
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-send"></i>';
+                });
+            });
+        }
     </script>
 </body>
 </html>

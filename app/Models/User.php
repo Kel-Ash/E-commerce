@@ -26,6 +26,7 @@ class User extends Authenticatable
         'password',
         'profile_picture',
         'usertype',
+        'is_admin',
     ];
 
     /**
@@ -48,6 +49,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 
@@ -64,7 +66,15 @@ class User extends Authenticatable
      */
     public function isAdmin()
     {
-        return $this->usertype === 'admin';
+        return $this->usertype === 'admin' || $this->is_admin === true;
+    }
+
+    /**
+     * Can this user access Filament admin panel
+     */
+    public function canAccessPanel(\Filament\Panel $panel): bool
+    {
+        return $this->isAdmin();
     }
 
     /**
@@ -72,6 +82,6 @@ class User extends Authenticatable
      */
     public function scopeAdmins($query)
     {
-        return $query->where('usertype', 'admin');
+        return $query->where('usertype', 'admin')->orWhere('is_admin', true);
     }
 }

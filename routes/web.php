@@ -2,14 +2,39 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AddressController;
+use App\Http\Controllers\DealsController;
+use App\Http\Controllers\ContactController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// About page route
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+// Deals page route
+Route::get('/deals', [DealsController::class, 'index'])->name('deals');
+
+// Privacy Policy page route
+Route::get('/privacy-policy', function () {
+    return view('privacy-policy');
+})->name('privacy');
+
+// Terms & Conditions page route
+Route::get('/terms-conditions', function () {
+    return view('terms-conditions');
+})->name('terms');
+
+// Contact page routes
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/contact/send', [ContactController::class, 'send'])->name('contact.send');
 
 Route::get('/dashboard', function () {
     $orders = App\Models\Order::where('user_id', Auth::id())
@@ -79,6 +104,16 @@ Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remov
 Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
 Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::post('/cart/shipping', [CartController::class, 'updateShipping'])->name('cart.shipping')->middleware('auth');
+
+// Newsletter subscription route
+Route::post('/newsletter/subscribe', function(\Illuminate\Http\Request $request) {
+    // Temporary placeholder - will implement full functionality later
+    $request->validate(['email' => 'required|email']);
+    return response()->json([
+        'success' => true,
+        'message' => 'Thank you for subscribing! Please check your email to confirm.'
+    ]);
+})->name('newsletter.subscribe');
 
 require __DIR__.'/auth.php';
 
